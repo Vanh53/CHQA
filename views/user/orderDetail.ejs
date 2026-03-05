@@ -1,0 +1,321 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+    <nav aria-label="breadcrumb" class="mt-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/orders">Đơn hàng của tôi</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chi tiết đơn hàng #<%= order.orderID %></li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Chi tiết đơn hàng #<%= order.orderID %></h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Ngày đặt hàng:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            <%= new Date(order.orderDate).toLocaleDateString('vi-VN') %>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Trạng thái đơn hàng:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            <% let statusClass = ''; %>
+                            <% let statusText = ''; %>
+                            <% switch(order.orderStatus) {
+                                case 'pending':
+                                    statusClass = 'bg-warning';
+                                    statusText = 'Chờ xử lý';
+                                    break;
+                                case 'processing':
+                                    statusClass = 'bg-primary';
+                                    statusText = 'Đang xử lý';
+                                    break;
+                                case 'shipped':
+                                    statusClass = 'bg-info';
+                                    statusText = 'Đang giao hàng';
+                                    break;
+                                case 'delivered':
+                                    statusClass = 'bg-success';
+                                    statusText = 'Đã giao hàng';
+                                    break;
+                                case 'cancelled':
+                                    statusClass = 'bg-danger';
+                                    statusText = 'Đã hủy';
+                                    break;
+                                default:
+                                    statusClass = 'bg-secondary';
+                                    statusText = order.orderStatus;
+                            } %>
+                            <span class="badge <%= statusClass %>"><%= statusText %></span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Phương thức thanh toán:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            <% let paymentText = ''; %>
+                            <% switch(order.paymentMethod) {
+                                case 'COD':
+                                    paymentText = 'Thanh toán khi nhận hàng (COD)';
+                                    break;
+                                case 'BankTransfer':
+                                    paymentText = 'Chuyển khoản ngân hàng';
+                                    break;
+                                case 'Momo':
+                                    paymentText = 'Ví điện tử Momo';
+                                    break;
+                                default:
+                                    paymentText = order.paymentMethod || 'Chưa xác định';
+                            } %>
+                            <%= paymentText %>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Trạng thái thanh toán:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            <% let paymentStatusClass = ''; %>
+                            <% let paymentStatusText = ''; %>
+                            <% switch(order.paymentStatus) {
+                                case 'pending':
+                                    paymentStatusClass = 'bg-warning';
+                                    paymentStatusText = 'Chờ thanh toán';
+                                    break;
+                                case 'completed':
+                                    paymentStatusClass = 'bg-success';
+                                    paymentStatusText = 'Đã thanh toán';
+                                    break;
+                                case 'failed':
+                                    paymentStatusClass = 'bg-danger';
+                                    paymentStatusText = 'Thanh toán thất bại';
+                                    break;
+                                case 'refunded':
+                                    paymentStatusClass = 'bg-info';
+                                    paymentStatusText = 'Đã hoàn tiền';
+                                    break;
+                                default:
+                                    paymentStatusClass = 'bg-secondary';
+                                    paymentStatusText = order.paymentStatus || 'Chưa xác định';
+                            } %>
+                            <span class="badge <%= paymentStatusClass %>"><%= paymentStatusText %></span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Địa chỉ giao hàng:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            <%= order.shippingAddress %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Sản phẩm đã đặt</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Giá</th>
+                                    <th>Số lượng</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% let subtotal = 0; %>
+                                <% if (typeof orderItems !== 'undefined' && orderItems.length > 0) { %>
+                                    <% orderItems.forEach(item => { %>
+                                        <% const itemTotal = item.priceAtPurchase * item.quantity; %>
+                                        <% subtotal += itemTotal; %>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <% if (item.product && item.product.imageURL) { %>
+                                                        <img src="<%= item.product.imageURL %>" alt="<%= item.product ? item.product.productName : 'Sản phẩm' %>" class="order-item-img me-3">
+                                                    <% } %>
+                                                    <div>
+                                                        <h6><%= item.product ? item.product.productName : 'Sản phẩm không còn tồn tại' %></h6>
+                                                        <% if (item.product && item.product.size) { %>
+                                                            <small>Kích thước: <%= item.product.size %></small>
+                                                        <% } %>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><%= item.priceAtPurchase.toLocaleString('vi-VN') %>₫</td>
+                                            <td><%= item.quantity %></td>
+                                            <td><%= itemTotal.toLocaleString('vi-VN') %>₫</td>
+                                        </tr>
+                                    <% }); %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="4" class="text-center">Không có sản phẩm nào</td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end">Tạm tính:</td>
+                                    <td><%= subtotal.toLocaleString('vi-VN') %>₫</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end">Phí vận chuyển:</td>
+                                    <td><%= order.shippingFee.toLocaleString('vi-VN') %>₫</td>
+                                </tr>
+                                <% if (order.discount > 0) { %>
+                                    <tr>
+                                        <td colspan="3" class="text-end">Giảm giá:</td>
+                                        <td><%= order.discount.toLocaleString('vi-VN') %>₫</td>
+                                    </tr>
+                                <% } %>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+                                    <td class="fw-bold"><%= order.totalAmount.toLocaleString('vi-VN') %>₫</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Theo dõi đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="order-timeline">
+                        <div class="timeline-item <%= order.orderStatus === 'pending' || order.orderStatus === 'processing' || order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '' %>">
+                            <div class="timeline-badge"><i class="fas fa-check"></i></div>
+                            <div class="timeline-content">
+                                <h6>Đặt hàng thành công</h6>
+                                <p><%= new Date(order.orderDate).toLocaleDateString('vi-VN') %></p>
+                            </div>
+                        </div>
+                        <div class="timeline-item <%= order.orderStatus === 'processing' || order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '' %>">
+                            <div class="timeline-badge"><i class="fas fa-box"></i></div>
+                            <div class="timeline-content">
+                                <h6>Đang xử lý</h6>
+                                <p>Đơn hàng đang được chuẩn bị</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item <%= order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '' %>">
+                            <div class="timeline-badge"><i class="fas fa-truck"></i></div>
+                            <div class="timeline-content">
+                                <h6>Đang giao hàng</h6>
+                                <p>Đơn hàng đang được vận chuyển</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item <%= order.orderStatus === 'delivered' ? 'completed' : '' %>">
+                            <div class="timeline-badge"><i class="fas fa-home"></i></div>
+                            <div class="timeline-content">
+                                <h6>Giao hàng thành công</h6>
+                                <p><%= order.orderStatus === 'delivered' ? new Date().toLocaleDateString('vi-VN') : 'Chưa giao hàng' %></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Hỗ trợ</h5>
+                </div>
+                <div class="card-body">
+                    <p>Nếu bạn có bất kỳ câu hỏi nào về đơn hàng, vui lòng liên hệ với chúng tôi:</p>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-phone me-2"></i>Hotline: (028) 1234 5678</li>
+                        <li><i class="fas fa-envelope me-2"></i>Email: support@fashionstore.com</li>
+                    </ul>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="fas fa-comment-alt me-2"></i>Chat với nhân viên
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .order-item-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+    }
+    
+    .order-timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 25px;
+        opacity: 0.5;
+    }
+    
+    .timeline-item.completed {
+        opacity: 1;
+    }
+    
+    .timeline-badge {
+        position: absolute;
+        left: -30px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .timeline-item.completed .timeline-badge {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .timeline-content h6 {
+        margin-bottom: 5px;
+    }
+    
+    .timeline-content p {
+        margin-bottom: 0;
+        font-size: 14px;
+        color: #6c757d;
+    }
+    
+    .timeline-item:not(:last-child):before {
+        content: '';
+        position: absolute;
+        left: -16px;
+        top: 30px;
+        height: calc(100% - 5px);
+        width: 2px;
+        background-color: #eee;
+    }
+    
+    .timeline-item.completed:not(:last-child):before {
+        background-color: #28a745;
+    }
+</style>
+
+<%- include('../partials/footer') %>

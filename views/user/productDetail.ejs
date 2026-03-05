@@ -1,0 +1,277 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+    <nav aria-label="breadcrumb" class="mt-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/products">Sản phẩm</a></li>
+            <% if (typeof category !== 'undefined' && category) { %>
+                <li class="breadcrumb-item"><a href="/products/category/<%= category.categoryID %>"><%= category.categoryName %></a></li>
+            <% } %>
+            <li class="breadcrumb-item active" aria-current="page"><%= product.productName %></li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="main-img-container">
+                    <img src="<%= product.imageURL %>" class="card-img-top main-product-img" alt="<%= product.productName %>">
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-6">
+            <h2 class="mb-3"><%= product.productName %></h2>
+            <div class="mb-3">
+                <span class="product-price text-danger fs-3 fw-bold"><%= product.price.toLocaleString('vi-VN') %> ₫</span>
+            </div>
+
+            <div class="mb-4">
+                <p><%= product.description || 'Không có mô tả chi tiết cho sản phẩm này.' %></p>
+            </div>
+
+            <div class="product-info mb-4">
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Danh mục:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        <% if (typeof category !== 'undefined' && category) { %>
+                            <a href="/products/category/<%= category.categoryID %>"><%= category.categoryName %></a>
+                        <% } else { %>
+                            Không xác định
+                        <% } %>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Màu sắc:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        <% if (typeof color !== 'undefined' && color) { %>
+                            <span class="color-dot" style="background-color: <%= color.colorCode || '#000' %>"></span>
+                            <%= color.colorName %>
+                        <% } else { %>
+                            Không xác định
+                        <% } %>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Kích thước:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        <%= product.size %>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Tình trạng:</strong>
+                    </div>
+                    <div class="col-md-9">
+                        <% if (product.stockQuantity > 0) { %>
+                            <span class="badge bg-success">Còn hàng</span>
+                        <% } else { %>
+                            <span class="badge bg-danger">Hết hàng</span>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <form id="addToCartForm" class="mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <label for="quantity" class="form-label">Số lượng:</label>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <button type="button" class="btn btn-outline-secondary decrease-qty">-</button>
+                            <input type="number" class="form-control text-center" id="quantity" name="quantity" value="1" min="1" max="<%= product.stockQuantity %>" <%= product.stockQuantity <= 0 ? 'disabled' : '' %>>
+                            <button type="button" class="btn btn-outline-secondary increase-qty">+</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-primary w-100" <%= product.stockQuantity <= 0 ? 'disabled' : '' %>>
+                            <i class="fas fa-cart-plus me-2"></i>Thêm vào giỏ hàng
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="delivery-info p-3 bg-light rounded mb-4">
+                <div class="mb-2">
+                    <i class="fas fa-truck me-2"></i> Giao hàng miễn phí cho đơn hàng từ 500.000₫
+                </div>
+                <div class="mb-2">
+                    <i class="fas fa-undo me-2"></i> Đổi trả trong 30 ngày
+                </div>
+                <div>
+                    <i class="fas fa-shield-alt me-2"></i> Bảo hành 12 tháng
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="related-products mt-5">
+        <h3 class="mb-4">Sản phẩm liên quan</h3>
+        <div class="row">
+            <% if (typeof relatedProducts !== 'undefined' && relatedProducts.length > 0) { %>
+                <% relatedProducts.forEach(relatedProduct => { %>
+                    <div class="col-md-3 col-sm-6 mb-4">
+                        <div class="card h-100">
+                            <img src="<%= relatedProduct.imageURL %>" class="card-img-top product-img" alt="<%= relatedProduct.productName %>">
+                            <div class="card-body">
+                                <h5 class="card-title"><%= relatedProduct.productName %></h5>
+                                <p class="card-text text-danger fw-bold"><%= relatedProduct.price.toLocaleString('vi-VN') %> ₫</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="/products/<%= relatedProduct.productID %>" class="btn btn-outline-primary">Chi tiết</a>
+                                    <button class="btn btn-primary add-to-cart-related" data-product-id="<%= relatedProduct.productID %>">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="col-12 text-center py-3">
+                    <p>Không có sản phẩm liên quan</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Quantity buttons
+        const quantityInput = document.getElementById('quantity');
+        const decreaseBtn = document.querySelector('.decrease-qty');
+        const increaseBtn = document.querySelector('.increase-qty');
+        
+        if (decreaseBtn && increaseBtn && quantityInput) {
+            decreaseBtn.addEventListener('click', function() {
+                let value = parseInt(quantityInput.value);
+                if (value > 1) {
+                    quantityInput.value = value - 1;
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                let value = parseInt(quantityInput.value);
+                let max = parseInt(quantityInput.getAttribute('max'));
+                if (value < max) {
+                    quantityInput.value = value + 1;
+                }
+            });
+        }
+        
+        // Add to cart form
+        const addToCartForm = document.getElementById('addToCartForm');
+        
+        if (addToCartForm) {
+            addToCartForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const quantity = parseInt(quantityInput.value);
+                const productID = '<%= product.productID %>';
+                
+                fetch('/cart/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productID,
+                        quantity
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update cart count
+                        const cartCount = document.querySelector('.cart-count');
+                        if (cartCount) {
+                            cartCount.textContent = data.cartCount;
+                        }
+                        
+                        alert('Sản phẩm đã được thêm vào giỏ hàng!');
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+                });
+            });
+        }
+        
+        // Related products add to cart
+        const addToCartRelatedBtns = document.querySelectorAll('.add-to-cart-related');
+        
+        addToCartRelatedBtns.forEach(button => {
+            button.addEventListener('click', function() {
+                const productID = this.getAttribute('data-product-id');
+                
+                fetch('/cart/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productID,
+                        quantity: 1
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update cart count
+                        const cartCount = document.querySelector('.cart-count');
+                        if (cartCount) {
+                            cartCount.textContent = data.cartCount;
+                        }
+                        
+                        alert('Sản phẩm đã được thêm vào giỏ hàng!');
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+                });
+            });
+        });
+    });
+</script>
+
+<style>
+    .main-product-img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+    }
+    
+    .color-dot {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        margin-right: 5px;
+        border: 1px solid #ccc;
+        vertical-align: middle;
+    }
+    
+    .product-img {
+        height: 200px;
+        object-fit: cover;
+    }
+</style>
+
+<%- include('../partials/footer') %>
