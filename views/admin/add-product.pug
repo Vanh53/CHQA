@@ -1,0 +1,220 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Thêm Sản phẩm Mới - Fashion Store
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white.active(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/user/profile")
+                      i.fas.fa-user.me-2
+                      | Hồ sơ
+                  li
+                    hr.dropdown-divider
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          .d-flex.justify-content-between.align-items-center.mb-4
+            h1 Thêm Sản phẩm Mới
+            a.btn.btn-outline-primary(href="/admin/products")
+              i.fas.fa-arrow-left.me-2
+              | Quay lại
+          if typeof error !== 'undefined' && error
+            .alert.alert-danger #{error}
+          .card
+            .card-body
+              form(action="/admin/products/add" method="POST" enctype="multipart/form-data")
+                .row
+                  .col-md-8
+                    .mb-3
+                      label.form-label(for="productName") Tên sản phẩm
+                      |  
+                      input.form-control#productName(type="text" name="productName" required)
+                    .row
+                      .col-md-4.mb-3
+                        label.form-label(for="price") Giá
+                        .input-group
+                          input.form-control#price(type="number" name="price" min="0" step="1000" required)
+                          |  
+                          span.input-group-text ₫
+                      .col-md-4.mb-3
+                        label.form-label(for="stockQuantity") Số lượng
+                        |  
+                        input.form-control#stockQuantity(type="number" name="stockQuantity" min="0" required)
+                      .col-md-4.mb-3
+                        label.form-label(for="size") Kích thước
+                        |  
+                        select.form-select#size(name="size" required)
+                          option(value) Chọn kích thước
+                          option(value="XS") XS
+                          option(value="S") S
+                          option(value="M") M
+                          option(value="L") L
+                          option(value="XL") XL
+                          option(value="XXL") XXL
+                    .row
+                      .col-md-6.mb-3
+                        label.form-label(for="categoryID") Danh mục
+                        |  
+                        select.form-select#categoryID(name="categoryID" required)
+                          option(value) Chọn danh mục
+                          if typeof categories !== 'undefined' && categories.length > 0
+                            each category in categories
+                              option(value="#{category.categoryID}") #{category.categoryName}
+                      .col-md-6.mb-3
+                        label.form-label(for="colorID") Màu sắc
+                        |  
+                        select.form-select#colorID(name="colorID" required)
+                          option(value) Chọn màu sắc
+                          option(value="C001") C001
+                          option(value="C002") C002
+                          option(value="C003") C003
+                          option(value="C004") C004
+                          option(value="C005") C005
+                          option(value="C006") C006
+                          option(value="C007") C007
+                          option(value="C008") C008
+                          option(value="C009") C009
+                          option(value="C010") C010
+                    .mb-3
+                      label.form-label(for="description") Mô tả
+                      |  
+                      textarea.form-control#description(name="description" rows="5")
+                  .col-md-4
+                    .mb-3
+                      label.form-label(for="image") Hình ảnh sản phẩm
+                      |  
+                      input.form-control#image(type="file" name="image" accept="image/*" required)
+                    .image-preview-container.mt-3.text-center
+                      p Xem trước hình ảnh
+                      img#imagePreview.img-fluid.img-thumbnail(src="/images/default-product.jpg" alt="Preview")
+                .d-grid.gap-2.d-md-flex.justify-content-md-end.mt-4
+                  button.btn.btn-outline-secondary.me-2(type="reset") Hủy
+                  |  
+                  button.btn.btn-primary(type="submit")
+                    i.fas.fa-save.me-2
+                    | Lưu sản phẩm
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script(src="https://code.jquery.com/jquery-3.6.0.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+                  
+                  // Image preview
+                  const imageInput = document.getElementById('image');
+                  const imagePreview = document.getElementById('imagePreview');
+                  
+                  if (imageInput && imagePreview) {
+                      imageInput.addEventListener('change', function() {
+                          if (this.files && this.files[0]) {
+                              const reader = new FileReader();
+                              
+                              reader.onload = function(e) {
+                                  imagePreview.src = e.target.result;
+                              };
+                              
+                              reader.readAsDataURL(this.files[0]);
+                          }
+                      });
+                  }
+              });
+    style.
+      #wrapper {
+                  overflow-x: hidden;
+              }
+              
+              #sidebar-wrapper {
+                  min-height: 100vh;
+                  width: 250px;
+                  margin-left: -250px;
+                  transition: margin 0.25s ease-out;
+              }
+              
+              #sidebar-wrapper .sidebar-heading {
+                  padding: 0.875rem 1.25rem;
+                  font-size: 1.2rem;
+              }
+              
+              #wrapper.toggled #sidebar-wrapper {
+                  margin-left: 0;
+              }
+              
+              #page-content-wrapper {
+                  min-width: 100vw;
+              }
+              
+              .image-preview-container {
+                  border: 1px dashed #ddd;
+                  padding: 15px;
+                  border-radius: 5px;
+              }
+              
+              #imagePreview {
+                  max-height: 300px;
+                  width: auto;
+              }
+              
+              @media (min-width: 768px) {
+                  #sidebar-wrapper {
+                      margin-left: 0;
+                  }
+                  
+                  #page-content-wrapper {
+                      min-width: 0;
+                      width: 100%;
+                  }
+                  
+                  #wrapper.toggled #sidebar-wrapper {
+                      margin-left: -250px;
+                  }
+              }

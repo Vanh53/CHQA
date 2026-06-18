@@ -1,0 +1,317 @@
+extends ../layouts/user
+
+block content
+  .container
+    h2.mb-4 Giỏ hàng của bạn
+    if typeof cart !== 'undefined' && cart.length > 0
+      .row
+        .col-md-8
+          .card
+            .card-body
+              table.table
+                thead
+                  tr
+                    th Sản phẩm
+                    th Giá
+                    th Số lượng
+                    th Thành tiền
+                    th
+                tbody
+                  - let totalAmount = 0
+                  each item in cart
+                    - const itemTotal = item.price * item.quantity
+                    - totalAmount += itemTotal
+                    tr.cart-item(data-product-id="#{item.productID}")
+                      td
+                        .d-flex.align-items-center
+                          img.cart-item-img.me-3(src="#{item.imageURL}" alt="#{item.productName}")
+                          div
+                            h6 #{item.productName}
+                            small Kích thước: #{item.size}
+                      td.item-price #{item.price.toLocaleString('vi-VN')}₫
+                      td
+                        .input-group.input-group-sm(style="width: 120px;")
+                          button.btn.btn-outline-secondary.decrease-qty(type="button") -
+                          |  
+                          input.form-control.text-center.item-quantity(type="number" value="#{item.quantity}" min="1" max="#{item.stockQuantity}" data-product-id="#{item.productID}")
+                          |  
+                          button.btn.btn-outline-secondary.increase-qty(type="button") +
+                      td.item-total #{itemTotal.toLocaleString('vi-VN')}₫
+                      td
+                        button.btn.btn-sm.btn-danger.remove-item(data-product-id="#{item.productID}")
+                          i.fas.fa-trash
+          .d-flex.justify-content-between.mt-3
+            a.btn.btn-outline-primary(href="/products")
+              i.fas.fa-arrow-left.me-2
+              | Tiếp tục mua sắm 
+            a.btn.btn-outline-danger(href="/cart/clear")
+              i.fas.fa-trash.me-2
+              | Xóa giỏ hàng
+        .col-md-4
+          .card
+            .card-header.bg-primary.text-white
+              h5.mb-0 Tóm tắt đơn hàng
+            .card-body
+              .d-flex.justify-content-between.mb-2
+                span Tạm tính:
+                |  
+                span.subtotal #{totalAmount.toLocaleString('vi-VN')}₫
+              .d-flex.justify-content-between.mb-2
+                span Phí vận chuyển:
+                |  
+                span.shipping-fee
+                  - const shippingFee = totalAmount >= 500000 ? 0 : 30000
+                  |  #{shippingFee.toLocaleString('vi-VN')}₫
+              hr
+              .d-flex.justify-content-between.mb-3
+                strong Tổng cộng:
+                |  
+                strong.grand-total #{(totalAmount + shippingFee).toLocaleString('vi-VN')}₫
+              if typeof user !== 'undefined' && user
+                |  
+                button.btn.btn-success.w-100.checkout-btn(data-bs-toggle="modal" data-bs-target="#checkoutModal")
+                  i.fas.fa-check.me-2
+                  | Thanh toán
+              else
+                .alert.alert-warning.mb-3
+                  | Vui lòng 
+                  a(href="/login") đăng nhập
+                  |  để tiến hành thanh toán
+                a.btn.btn-primary.w-100(href="/login")
+                  i.fas.fa-sign-in-alt.me-2
+                  | Đăng nhập 
+      .modal.fade#checkoutModal(tabindex="-1" aria-labelledby="checkoutModalLabel" aria-hidden="true")
+        .modal-dialog.modal-lg
+          .modal-content
+            .modal-header
+              h5.modal-title#checkoutModalLabel Xác nhận đơn hàng
+              button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
+            .modal-body
+              form#checkoutForm(action="/orders/create" method="POST")
+                .mb-3
+                  label.form-label(for="shippingAddress") Địa chỉ giao hàng
+                  |  
+                  textarea.form-control#shippingAddress(name="shippingAddress" rows="2" required)
+                .mb-3
+                  label.form-label(for="paymentMethod") Phương thức thanh toán
+                  |  
+                  select.form-select#paymentMethod(name="paymentMethod" required)
+                    option(value) Chọn phương thức thanh toán
+                    option(value="COD") Thanh toán khi nhận hàng (COD)
+                    option(value="BankTransfer") Chuyển khoản ngân hàng
+                    option(value="Momo") Ví điện tử Momo
+                #bankInfo.mb-3.d-none
+                  .alert.alert-info
+                    h6 Thông tin chuyển khoản:
+                    p
+                      | Ngân hàng: Vietcombank
+                      br
+                      | Số tài khoản: 1234567890
+                      br
+                      | Chủ tài khoản: FASHION STORE
+                      br
+                      | Nội dung: Thanh toán đơn hàng [Tên của bạn]
+                hr
+                .order-summary
+                  h6 Tóm tắt đơn hàng:
+                  table.table.table-sm
+                    thead
+                      tr
+                        th Sản phẩm
+                        th Số lượng
+                        th Thành tiền
+                    tbody
+                      each item in cart
+                        tr
+                          td #{item.productName}
+                          td #{item.quantity}
+                          td #{(item.price * item.quantity).toLocaleString('vi-VN')}₫
+                    tfoot
+                      tr
+                        td(colspan="2") Tạm tính:
+                        td #{totalAmount.toLocaleString('vi-VN')}₫
+                      tr
+                        td(colspan="2") Phí vận chuyển:
+                        td #{shippingFee.toLocaleString('vi-VN')}₫
+                      tr
+                        th(colspan="2") Tổng cộng:
+                        th #{(totalAmount + shippingFee).toLocaleString('vi-VN')}₫
+            .modal-footer
+              button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Hủy
+              |  
+              button.btn.btn-success(type="submit" form="checkoutForm") Xác nhận đặt hàng
+    else
+      .text-center.py-5
+        i.fas.fa-shopping-cart.fa-4x.mb-3.text-muted
+        h4 Giỏ hàng của bạn đang trống
+        p Hãy thêm sản phẩm vào giỏ hàng để tiến hành mua sắm
+        a.btn.btn-primary.mt-3(href="/products")
+          i.fas.fa-shopping-bag.me-2
+          | Mua sắm ngay
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+            // Quantity buttons
+            const decreaseBtns = document.querySelectorAll('.decrease-qty');
+            const increaseBtns = document.querySelectorAll('.increase-qty');
+            
+            decreaseBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.parentNode.querySelector('.item-quantity');
+                    let value = parseInt(input.value);
+                    if (value > 1) {
+                        input.value = value - 1;
+                        updateCartItem(input);
+                    }
+                });
+            });
+            
+            increaseBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const input = this.parentNode.querySelector('.item-quantity');
+                    let value = parseInt(input.value);
+                    let max = parseInt(input.getAttribute('max'));
+                    if (value < max) {
+                        input.value = value + 1;
+                        updateCartItem(input);
+                    }
+                });
+            });
+            
+            // Quantity input change
+            const quantityInputs = document.querySelectorAll('.item-quantity');
+            
+            quantityInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    updateCartItem(this);
+                });
+            });
+            
+            // Remove item
+            const removeButtons = document.querySelectorAll('.remove-item');
+            
+            removeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const productID = this.getAttribute('data-product-id');
+                    
+                    fetch('/cart/remove', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            productID
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Remove item from DOM
+                            const item = document.querySelector(`.cart-item[data-product-id="${productID}"]`);
+                            if (item) {
+                                item.remove();
+                            }
+                            
+                            // Update cart count
+                            const cartCount = document.querySelector('.cart-count');
+                            if (cartCount) {
+                                cartCount.textContent = data.cart.length;
+                            }
+                            
+                            // Update totals
+                            updateTotals();
+                            
+                            // If cart is empty, reload page
+                            if (data.cart.length === 0) {
+                                window.location.reload();
+                            }
+                        } else {
+                            alert(data.message || 'Có lỗi xảy ra khi xóa sản phẩm khỏi giỏ hàng');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Có lỗi xảy ra khi xóa sản phẩm khỏi giỏ hàng');
+                    });
+                });
+            });
+            
+            // Payment method change
+            const paymentMethod = document.getElementById('paymentMethod');
+            const bankInfo = document.getElementById('bankInfo');
+            
+            if (paymentMethod && bankInfo) {
+                paymentMethod.addEventListener('change', function() {
+                    if (this.value === 'BankTransfer') {
+                        bankInfo.classList.remove('d-none');
+                    } else {
+                        bankInfo.classList.add('d-none');
+                    }
+                });
+            }
+            
+            // Update cart item
+            function updateCartItem(input) {
+                const productID = input.getAttribute('data-product-id');
+                const quantity = parseInt(input.value);
+                
+                fetch('/cart/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productID,
+                        quantity
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update item total
+                        const row = input.closest('.cart-item');
+                        const priceCell = row.querySelector('.item-price');
+                        const totalCell = row.querySelector('.item-total');
+                        
+                        const price = parseInt(priceCell.textContent.replace(/\D/g, ''));
+                        const newTotal = price * quantity;
+                        
+                        totalCell.textContent = newTotal.toLocaleString('vi-VN') + '₫';
+                        
+                        // Update totals
+                        updateTotals();
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra khi cập nhật giỏ hàng');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Có lỗi xảy ra khi cập nhật giỏ hàng');
+                });
+            }
+            
+            // Update totals
+            function updateTotals() {
+                const itemTotals = document.querySelectorAll('.item-total');
+                let subtotal = 0;
+                
+                itemTotals.forEach(item => {
+                    subtotal += parseInt(item.textContent.replace(/\D/g, ''));
+                });
+                
+                const subtotalElem = document.querySelector('.subtotal');
+                const shippingFeeElem = document.querySelector('.shipping-fee');
+                const grandTotalElem = document.querySelector('.grand-total');
+                
+                const shippingFee = subtotal >= 500000 ? 0 : 30000;
+                
+                subtotalElem.textContent = subtotal.toLocaleString('vi-VN') + '₫';
+                shippingFeeElem.textContent = shippingFee.toLocaleString('vi-VN') + '₫';
+                grandTotalElem.textContent = (subtotal + shippingFee).toLocaleString('vi-VN') + '₫';
+            }
+        });
+  style.
+    .cart-item-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+        }

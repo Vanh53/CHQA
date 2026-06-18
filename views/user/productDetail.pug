@@ -1,0 +1,227 @@
+extends ../layouts/user
+
+block content
+  .container
+    nav.mt-3(aria-label="breadcrumb")
+      ol.breadcrumb
+        li.breadcrumb-item
+          a(href="/") Trang chủ
+        li.breadcrumb-item
+          a(href="/products") Sản phẩm
+        if typeof category !== 'undefined' && category
+          li.breadcrumb-item
+            a(href="/products/category/#{category.categoryID}") #{category.categoryName}
+        li.breadcrumb-item.active(aria-current="page") #{product.productName}
+    .row
+      .col-md-6.mb-4
+        .card
+          .main-img-container
+            img.card-img-top.main-product-img(src="#{product.imageURL}" alt="#{product.productName}")
+      .col-md-6
+        h2.mb-3 #{product.productName}
+        .mb-3
+          span.product-price.text-danger.fs-3.fw-bold #{product.price.toLocaleString('vi-VN')} ₫
+        .mb-4
+          p #{product.description || 'Không có mô tả chi tiết cho sản phẩm này.'}
+        .product-info.mb-4
+          .row.mb-3
+            .col-md-3
+              strong Danh mục:
+            .col-md-9
+              if typeof category !== 'undefined' && category
+                |  
+                a(href="/products/category/#{category.categoryID}") #{category.categoryName}
+              else
+                |  Không xác định
+          .row.mb-3
+            .col-md-3
+              strong Màu sắc:
+            .col-md-9
+              if typeof color !== 'undefined' && color
+                |  
+                span.color-dot(style="background-color: #{color.colorCode || '#000'}")
+                |  #{color.colorName}
+              else
+                |  Không xác định
+          .row.mb-3
+            .col-md-3
+              strong Kích thước:
+            .col-md-9 #{product.size}
+          .row.mb-3
+            .col-md-3
+              strong Tình trạng:
+            .col-md-9
+              if product.stockQuantity > 0
+                |  
+                span.badge.bg-success Còn hàng
+              else
+                |  
+                span.badge.bg-danger Hết hàng
+        form#addToCartForm.mb-4
+          .row.align-items-center
+            .col-md-3
+              label.form-label(for="quantity") Số lượng:
+            .col-md-3
+              .input-group
+                button.btn.btn-outline-secondary.decrease-qty(type="button") -
+                |  
+                input.form-control.text-center#quantity(type="number" name="quantity" value="1" min="1" max="#{product.stockQuantity}" disabled=product.stockQuantity <= 0)
+                |  
+                button.btn.btn-outline-secondary.increase-qty(type="button") +
+            .col-md-6
+              button.btn.btn-primary.w-100(type="submit" disabled=product.stockQuantity <= 0)
+                i.fas.fa-cart-plus.me-2
+                | Thêm vào giỏ hàng
+        .delivery-info.p-3.bg-light.rounded.mb-4
+          .mb-2
+            i.fas.fa-truck.me-2
+            |  Giao hàng miễn phí cho đơn hàng từ 500.000₫
+          .mb-2
+            i.fas.fa-undo.me-2
+            |  Đổi trả trong 30 ngày
+          div
+            i.fas.fa-shield-alt.me-2
+            |  Bảo hành 12 tháng
+    .related-products.mt-5
+      h3.mb-4 Sản phẩm liên quan
+      .row
+        if typeof relatedProducts !== 'undefined' && relatedProducts.length > 0
+          each relatedProduct in relatedProducts
+            .col-md-3.col-sm-6.mb-4
+              .card.h-100
+                img.card-img-top.product-img(src="#{relatedProduct.imageURL}" alt="#{relatedProduct.productName}")
+                .card-body
+                  h5.card-title #{relatedProduct.productName}
+                  p.card-text.text-danger.fw-bold #{relatedProduct.price.toLocaleString('vi-VN')} ₫
+                  .d-flex.justify-content-between.align-items-center
+                    a.btn.btn-outline-primary(href="/products/#{relatedProduct.productID}") Chi tiết
+                    |  
+                    button.btn.btn-primary.add-to-cart-related(data-product-id="#{relatedProduct.productID}")
+                      i.fas.fa-cart-plus
+        else
+          .col-12.text-center.py-3
+            p Không có sản phẩm liên quan
+  script.
+    document.addEventListener('DOMContentLoaded', function() {
+            // Quantity buttons
+            const quantityInput = document.getElementById('quantity');
+            const decreaseBtn = document.querySelector('.decrease-qty');
+            const increaseBtn = document.querySelector('.increase-qty');
+            
+            if (decreaseBtn && increaseBtn && quantityInput) {
+                decreaseBtn.addEventListener('click', function() {
+                    let value = parseInt(quantityInput.value);
+                    if (value > 1) {
+                        quantityInput.value = value - 1;
+                    }
+                });
+                
+                increaseBtn.addEventListener('click', function() {
+                    let value = parseInt(quantityInput.value);
+                    let max = parseInt(quantityInput.getAttribute('max'));
+                    if (value < max) {
+                        quantityInput.value = value + 1;
+                    }
+                });
+            }
+            
+            // Add to cart form
+            const addToCartForm = document.getElementById('addToCartForm');
+            
+            if (addToCartForm) {
+                addToCartForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const quantity = parseInt(quantityInput.value);
+                    const productID = '#{product.productID}';
+                    
+                    fetch('/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            productID,
+                            quantity
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count
+                            const cartCount = document.querySelector('.cart-count');
+                            if (cartCount) {
+                                cartCount.textContent = data.cartCount;
+                            }
+                            
+                            alert('Sản phẩm đã được thêm vào giỏ hàng!');
+                        } else {
+                            alert(data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+                    });
+                });
+            }
+            
+            // Related products add to cart
+            const addToCartRelatedBtns = document.querySelectorAll('.add-to-cart-related');
+            
+            addToCartRelatedBtns.forEach(button => {
+                button.addEventListener('click', function() {
+                    const productID = this.getAttribute('data-product-id');
+                    
+                    fetch('/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            productID,
+                            quantity: 1
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count
+                            const cartCount = document.querySelector('.cart-count');
+                            if (cartCount) {
+                                cartCount.textContent = data.cartCount;
+                            }
+                            
+                            alert('Sản phẩm đã được thêm vào giỏ hàng!');
+                        } else {
+                            alert(data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+                    });
+                });
+            });
+        });
+  style.
+    .main-product-img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+        
+        .color-dot {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 5px;
+            border: 1px solid #ccc;
+            vertical-align: middle;
+        }
+        
+        .product-img {
+            height: 200px;
+            object-fit: cover;
+        }

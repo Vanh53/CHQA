@@ -1,0 +1,188 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Admin Dashboard - Fashion Store
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white.active(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          h1.mb-4 Dashboard
+          .row
+            .col-md-3.mb-4
+              .card.text-white.bg-primary
+                .card-body.d-flex.justify-content-between.align-items-center
+                  div
+                    h5.card-title Sản phẩm
+                    h2.mb-0#productCount -
+                  i.fas.fa-box.fa-3x
+                .card-footer.d-flex.justify-content-between
+                  span Xem chi tiết
+                  |  
+                  a.text-white(href="/admin/products")
+                    i.fas.fa-arrow-right
+            .col-md-3.mb-4
+              .card.text-white.bg-success
+                .card-body.d-flex.justify-content-between.align-items-center
+                  div
+                    h5.card-title Đơn hàng
+                    h2.mb-0#orderCount -
+                  i.fas.fa-shopping-cart.fa-3x
+                .card-footer.d-flex.justify-content-between
+                  span Xem chi tiết
+                  |  
+                  a.text-white(href="/admin/orders")
+                    i.fas.fa-arrow-right
+            .col-md-3.mb-4
+              .card.text-white.bg-warning
+                .card-body.d-flex.justify-content-between.align-items-center
+                  div
+                    h5.card-title Khách hàng
+                    h2.mb-0#customerCount -
+                  i.fas.fa-users.fa-3x
+                .card-footer.d-flex.justify-content-between
+                  span Xem chi tiết
+                  |  
+                  a.text-white(href="/admin/customers")
+                    i.fas.fa-arrow-right
+            .col-md-3.mb-4
+              .card.text-white.bg-danger
+                .card-body.d-flex.justify-content-between.align-items-center
+                  div
+                    h5.card-title Doanh thu
+                    h2.mb-0#revenueCount -
+                  i.fas.fa-money-bill-wave.fa-3x
+                .card-footer.d-flex.justify-content-between
+                  span Xem chi tiết
+                  |  
+                  a.text-white(href="/admin/orders")
+                    i.fas.fa-arrow-right
+          .row
+            .col-md-8.mb-4
+              .card
+                .card-header.bg-primary.text-white
+                  h5.mb-0 Đơn hàng gần đây
+                .card-body
+                  .table-responsive
+                    table.table.table-hover
+                      thead
+                        tr
+                          th Mã đơn hàng
+                          th Khách hàng
+                          th Ngày đặt
+                          th Tổng tiền
+                          th Trạng thái
+                      tbody
+                        tr
+                          td.text-center(colspan="5") Không có đơn hàng nào
+                .card-footer
+                  a.text-decoration-none(href="/admin/orders")
+                    | Xem tất cả đơn hàng 
+                    i.fas.fa-arrow-right.ms-1
+            .col-md-4.mb-4
+              .card
+                .card-header.bg-primary.text-white
+                  h5.mb-0 Sản phẩm bán chạy
+                .card-body
+                  .table-responsive
+                    table.table.table-hover
+                      thead
+                        tr
+                          th Hình ảnh
+                          th Tên sản phẩm
+                      tbody
+                        tr
+                          td
+                            img.product-thumbnail(src="/images/ao-polo-xanhla.avif" alt)
+                          td Áo Polo Nam
+                        tr
+                          td
+                            img.product-thumbnail(src="/images/ao-thun-basic.avif" alt)
+                          td Áo Thun Basic
+                        tr
+                          td
+                            img.product-thumbnail(src="/images/ao-so-mi-trang.avif" alt)
+                          td Áo Sơ Mi Trắng
+                .card-footer
+                  a.text-decoration-none(href="/admin/products")
+                    | Xem tất cả sản phẩm 
+                    i.fas.fa-arrow-right.ms-1
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script(src="https://code.jquery.com/jquery-3.6.0.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+                  // Load dashboard statistics
+                  loadDashboardStats();
+              });
+              async function loadDashboardStats() {
+                  try {
+                      const response = await fetch('/admin/api/stats');
+                      const data = await response.json();
+                      
+                      if (data.success) {
+                          document.getElementById('productCount').textContent = data.stats.products || 0;
+                          document.getElementById('orderCount').textContent = data.stats.orders || 0;
+                          document.getElementById('customerCount').textContent = data.stats.customers || 0;
+                          document.getElementById('revenueCount').textContent = (data.stats.revenue || 0).toLocaleString('vi-VN') + '₫';
+                      }
+                  } catch (error) {
+                      console.error('Error loading dashboard stats:', error);
+                      // Set default values on error
+                      document.getElementById('productCount').textContent = '0';
+                      document.getElementById('orderCount').textContent = '0';
+                      document.getElementById('customerCount').textContent = '0';
+                      document.getElementById('revenueCount').textContent = '0₫';
+                  }
+              }

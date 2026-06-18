@@ -1,0 +1,132 @@
+extends ../layouts/user
+
+block content
+  .home-banner
+    #homeCarousel.carousel.slide(data-bs-ride="carousel")
+      .carousel-indicators
+        button.active(type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0")
+        |  
+        button(type="button" data-bs-target="#homeCarousel" data-bs-slide-to="1")
+        |  
+        button(type="button" data-bs-target="#homeCarousel" data-bs-slide-to="2")
+      .carousel-inner
+        .carousel-item.active
+          img.d-block.w-100(src="/images/banner1.jpg" alt="Fashion Banner 1")
+          .carousel-caption.d-none.d-md-block
+            h2 Bộ sưu tập mới
+            p Khám phá những thiết kế mới nhất của chúng tôi
+            a.btn.btn-primary(href="/products") Mua ngay
+        .carousel-item
+          img.d-block.w-100(src="/images/banner2.avif" alt="Fashion Banner 2")
+          .carousel-caption.d-none.d-md-block
+            h2 Giảm giá đến 50%
+            p Ưu đãi đặc biệt cho tất cả các sản phẩm
+            a.btn.btn-primary(href="/products") Xem thêm
+        .carousel-item
+          img.d-block.w-100(src="/images/banner3.jpg" alt="Fashion Banner 3")
+          .carousel-caption.d-none.d-md-block
+            h2 Thời trang cao cấp
+            p Chất lượng và phong cách đỉnh cao
+            a.btn.btn-primary(href="/products") Khám phá
+      button.carousel-control-prev(type="button" data-bs-target="#homeCarousel" data-bs-slide="prev")
+        span.carousel-control-prev-icon(aria-hidden="true")
+        |  
+        span.visually-hidden Previous
+      |  
+      button.carousel-control-next(type="button" data-bs-target="#homeCarousel" data-bs-slide="next")
+        span.carousel-control-next-icon(aria-hidden="true")
+        |  
+        span.visually-hidden Next
+  .featured-categories.mt-5
+    h2.text-center.mb-4 Danh mục nổi bật
+    .row
+      if typeof categories !== 'undefined' && categories.length > 0
+        each category in categories.slice(0, 3)
+          .col-md-4.mb-4
+            .card.category-card
+              .card-body.text-center
+                h3 #{category.categoryName}
+                p #{category.description || 'Khám phá các sản phẩm trong danh mục này'}
+                a.btn.btn-outline-dark(href="/products/category/#{category.categoryID}") Xem thêm
+      else
+        .col-12.text-center
+          p Không có danh mục nào để hiển thị
+  .featured-products.mt-5
+    h2.text-center.mb-4 Sản phẩm nổi bật
+    .row
+      if typeof products !== 'undefined' && products.length > 0
+        each product in products
+          .col-md-3.mb-4
+            .card.product-card.h-100
+              img.card-img-top(src="#{product.imageURL}" alt="#{product.productName}")
+              .card-body
+                h5.card-title #{product.productName}
+                p.card-text.text-truncate #{product.description || 'Không có mô tả'}
+                p.card-text.text-danger.fw-bold #{product.price.toLocaleString('vi-VN')} ₫
+                .d-flex.justify-content-between.align-items-center
+                  a.btn.btn-outline-primary(href="/products/#{product.productID}") Chi tiết
+                  |  
+                  button.btn.btn-primary.add-to-cart(data-product-id="#{product.productID}")
+                    i.fas.fa-cart-plus
+      else
+        .col-12.text-center
+          p Không có sản phẩm nào để hiển thị
+    .text-center.mt-4
+      a.btn.btn-lg.btn-outline-dark(href="/products") Xem tất cả sản phẩm
+  .features.mt-5
+    .row
+      .col-md-4.text-center.mb-4
+        .feature-box.p-4
+          i.fas.fa-truck.fa-3x.mb-3
+          h4 Giao hàng miễn phí
+          p Cho tất cả đơn hàng trên 500.000 ₫
+      .col-md-4.text-center.mb-4
+        .feature-box.p-4
+          i.fas.fa-undo.fa-3x.mb-3
+          h4 Đổi trả trong 30 ngày
+          p Nếu bạn không hài lòng với sản phẩm
+      .col-md-4.text-center.mb-4
+        .feature-box.p-4
+          i.fas.fa-headset.fa-3x.mb-3
+          h4 Hỗ trợ 24/7
+          p Liên hệ với chúng tôi bất cứ lúc nào
+  script.
+    // Add to cart functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const addToCartButtons = document.querySelectorAll('.add-to-cart');
+            
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const productID = this.getAttribute('data-product-id');
+                    
+                    fetch('/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            productID,
+                            quantity: 1
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count
+                            const cartCount = document.querySelector('.cart-count');
+                            if (cartCount) {
+                                cartCount.textContent = data.cartCount;
+                            }
+                            
+                            alert('Sản phẩm đã được thêm vào giỏ hàng!');
+                        } else {
+                            alert(data.message || 'Có lỗi xảy ra khi thêm vào giỏ hàng');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+                    });
+                });
+            });
+        });

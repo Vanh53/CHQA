@@ -1,0 +1,51 @@
+extends ../layouts/user
+
+block content
+  .row.justify-content-center
+    .col-md-8
+      .card.mt-5
+        .card-header.bg-primary.text-white
+          h4.mb-0 Đăng ký tài khoản
+        .card-body
+          form(action="/register" method="POST")
+            .row
+              .col-md-6.mb-3
+                label.form-label(for="username") Tên đăng nhập
+                |  
+                input.form-control#username(type="text" name="username" required)
+              .col-md-6.mb-3
+                label.form-label(for="password") Mật khẩu
+                |  
+                input.form-control#password(type="password" name="password" required)
+            .row
+              .col-md-6.mb-3
+                label.form-label(for="fullName") Họ và tên
+                |  
+                input.form-control#fullName(type="text" name="fullName" required)
+              .col-md-6.mb-3
+                label.form-label(for="email") Email
+                |  
+                input.form-control#email(type="email" name="email" required)
+            .row
+              .col-md-6.mb-3
+                label.form-label(for="phoneNumber") Số điện thoại
+                |  
+                input.form-control#phoneNumber(type="tel" name="phoneNumber")
+              .col-md-6.mb-3
+                label.form-label(for="gender") Giới tính
+                |  
+                select.form-select#gender(name="gender")
+                  option(value) Chọn giới tính
+                  option(value="male") Nam
+                  option(value="female") Nữ
+                  option(value="other") Khác
+            .mb-3
+              label.form-label(for="address") Địa chỉ
+              |  
+              textarea.form-control#address(name="address" rows="2")
+            .d-grid.gap-2
+              button.btn.btn-primary(type="submit") Đăng ký
+          .mt-3.text-center
+            p
+              | Đã có tài khoản? 
+              a(href="/login") Đăng nhập ngay

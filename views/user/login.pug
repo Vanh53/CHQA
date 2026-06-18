@@ -1,0 +1,24 @@
+extends ../layouts/user
+
+block content
+  .row.justify-content-center
+    .col-md-6
+      .card.mt-5
+        .card-header.bg-primary.text-white
+          h4.mb-0 Đăng nhập
+        .card-body
+          form(action="/login" method="POST")
+            .mb-3
+              label.form-label(for="username") Tên đăng nhập
+              |  
+              input.form-control#username(type="text" name="username" required)
+            .mb-3
+              label.form-label(for="password") Mật khẩu
+              |  
+              input.form-control#password(type="password" name="password" required)
+            .d-grid.gap-2
+              button.btn.btn-primary(type="submit") Đăng nhập
+          .mt-3.text-center
+            p
+              | Chưa có tài khoản? 
+              a(href="/register") Đăng ký ngay

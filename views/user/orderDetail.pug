@@ -1,0 +1,205 @@
+extends ../layouts/user
+
+block content
+  .container
+    nav.mt-3(aria-label="breadcrumb")
+      ol.breadcrumb
+        li.breadcrumb-item
+          a(href="/orders") Đơn hàng của tôi
+        li.breadcrumb-item.active(aria-current="page") Chi tiết đơn hàng ##{order.orderID}
+    .row
+      .col-md-8
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 Chi tiết đơn hàng ##{order.orderID}
+          .card-body
+            .row.mb-3
+              .col-md-4
+                strong Ngày đặt hàng:
+              .col-md-8 #{new Date(order.orderDate).toLocaleDateString('vi-VN')}
+            .row.mb-3
+              .col-md-4
+                strong Trạng thái đơn hàng:
+              .col-md-8
+                - let statusClass = ''
+                - let statusText = ''
+                - switch(order.orderStatus) { case 'pending': statusClass = 'bg-warning'; statusText = 'Chờ xử lý'; break; case 'processing': statusClass = 'bg-primary'; statusText = 'Đang xử lý'; break; case 'shipped': statusClass = 'bg-info'; statusText = 'Đang giao hàng'; break; case 'delivered': statusClass = 'bg-success'; statusText = 'Đã giao hàng'; break; case 'cancelled': statusClass = 'bg-danger'; statusText = 'Đã hủy'; break; default: statusClass = 'bg-secondary'; statusText = order.orderStatus; }
+                |  
+                span.badge(class=statusClass) #{statusText}
+            .row.mb-3
+              .col-md-4
+                strong Phương thức thanh toán:
+              .col-md-8
+                - let paymentText = ''
+                - switch(order.paymentMethod) { case 'COD': paymentText = 'Thanh toán khi nhận hàng (COD)'; break; case 'BankTransfer': paymentText = 'Chuyển khoản ngân hàng'; break; case 'Momo': paymentText = 'Ví điện tử Momo'; break; default: paymentText = order.paymentMethod || 'Chưa xác định'; }
+                |  #{paymentText}
+            .row.mb-3
+              .col-md-4
+                strong Trạng thái thanh toán:
+              .col-md-8
+                - let paymentStatusClass = ''
+                - let paymentStatusText = ''
+                - switch(order.paymentStatus) { case 'pending': paymentStatusClass = 'bg-warning'; paymentStatusText = 'Chờ thanh toán'; break; case 'completed': paymentStatusClass = 'bg-success'; paymentStatusText = 'Đã thanh toán'; break; case 'failed': paymentStatusClass = 'bg-danger'; paymentStatusText = 'Thanh toán thất bại'; break; case 'refunded': paymentStatusClass = 'bg-info'; paymentStatusText = 'Đã hoàn tiền'; break; default: paymentStatusClass = 'bg-secondary'; paymentStatusText = order.paymentStatus || 'Chưa xác định'; }
+                |  
+                span.badge(class=paymentStatusClass) #{paymentStatusText}
+            .row.mb-3
+              .col-md-4
+                strong Địa chỉ giao hàng:
+              .col-md-8 #{order.shippingAddress}
+        .card
+          .card-header.bg-primary.text-white
+            h5.mb-0 Sản phẩm đã đặt
+          .card-body
+            .table-responsive
+              table.table
+                thead
+                  tr
+                    th Sản phẩm
+                    th Giá
+                    th Số lượng
+                    th Thành tiền
+                tbody
+                  - let subtotal = 0
+                  if typeof orderItems !== 'undefined' && orderItems.length > 0
+                    each item in orderItems
+                      - const itemTotal = item.priceAtPurchase * item.quantity
+                      - subtotal += itemTotal
+                      tr
+                        td
+                          .d-flex.align-items-center
+                            if item.product && item.product.imageURL
+                              |  
+                              img.order-item-img.me-3(src="#{item.product.imageURL}" alt="#{item.product ? item.product.productName : 'Sản phẩm'}")
+                            div
+                              h6 #{item.product ? item.product.productName : 'Sản phẩm không còn tồn tại'}
+                              if item.product && item.product.size
+                                |  
+                                small Kích thước: #{item.product.size}
+                        td #{item.priceAtPurchase.toLocaleString('vi-VN')}₫
+                        td #{item.quantity}
+                        td #{itemTotal.toLocaleString('vi-VN')}₫
+                  else
+                    tr
+                      td.text-center(colspan="4") Không có sản phẩm nào
+                tfoot
+                  tr
+                    td.text-end(colspan="3") Tạm tính:
+                    td #{subtotal.toLocaleString('vi-VN')}₫
+                  tr
+                    td.text-end(colspan="3") Phí vận chuyển:
+                    td #{order.shippingFee.toLocaleString('vi-VN')}₫
+                  if order.discount > 0
+                    tr
+                      td.text-end(colspan="3") Giảm giá:
+                      td #{order.discount.toLocaleString('vi-VN')}₫
+                  tr
+                    td.text-end.fw-bold(colspan="3") Tổng cộng:
+                    td.fw-bold #{order.totalAmount.toLocaleString('vi-VN')}₫
+      .col-md-4
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 Theo dõi đơn hàng
+          .card-body
+            .order-timeline
+              .timeline-item(class=order.orderStatus === 'pending' || order.orderStatus === 'processing' || order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '')
+                .timeline-badge
+                  i.fas.fa-check
+                .timeline-content
+                  h6 Đặt hàng thành công
+                  p #{new Date(order.orderDate).toLocaleDateString('vi-VN')}
+              .timeline-item(class=order.orderStatus === 'processing' || order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '')
+                .timeline-badge
+                  i.fas.fa-box
+                .timeline-content
+                  h6 Đang xử lý
+                  p Đơn hàng đang được chuẩn bị
+              .timeline-item(class=order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '')
+                .timeline-badge
+                  i.fas.fa-truck
+                .timeline-content
+                  h6 Đang giao hàng
+                  p Đơn hàng đang được vận chuyển
+              .timeline-item(class=order.orderStatus === 'delivered' ? 'completed' : '')
+                .timeline-badge
+                  i.fas.fa-home
+                .timeline-content
+                  h6 Giao hàng thành công
+                  p #{order.orderStatus === 'delivered' ? new Date().toLocaleDateString('vi-VN') : 'Chưa giao hàng'}
+        .card
+          .card-header.bg-primary.text-white
+            h5.mb-0 Hỗ trợ
+          .card-body
+            p Nếu bạn có bất kỳ câu hỏi nào về đơn hàng, vui lòng liên hệ với chúng tôi:
+            ul.list-unstyled
+              li
+                i.fas.fa-phone.me-2
+                | Hotline: (028) 1234 5678
+              li
+                i.fas.fa-envelope.me-2
+                | Email: support@fashionstore.com
+            .d-grid.gap-2
+              button.btn.btn-outline-primary
+                i.fas.fa-comment-alt.me-2
+                | Chat với nhân viên
+  style.
+    .order-item-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+        }
+        
+        .order-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            opacity: 0.5;
+        }
+        
+        .timeline-item.completed {
+            opacity: 1;
+        }
+        
+        .timeline-badge {
+            position: absolute;
+            left: -30px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .timeline-item.completed .timeline-badge {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .timeline-content h6 {
+            margin-bottom: 5px;
+        }
+        
+        .timeline-content p {
+            margin-bottom: 0;
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .timeline-item:not(:last-child):before {
+            content: '';
+            position: absolute;
+            left: -16px;
+            top: 30px;
+            height: calc(100% - 5px);
+            width: 2px;
+            background-color: #eee;
+        }
+        
+        .timeline-item.completed:not(:last-child):before {
+            background-color: #28a745;
+        }

@@ -1,0 +1,24 @@
+extends ../layouts/user
+
+block content
+  .container.text-center.py-5
+    .error-container
+      i.fas.fa-exclamation-triangle.fa-5x.mb-4.text-warning
+      h2.mb-3 #{typeof error !== 'undefined' ? error : 'Đã xảy ra lỗi'}
+      p.lead.mb-4 Xin lỗi vì sự bất tiện này. Vui lòng thử lại sau hoặc quay về trang chủ.
+      div
+        a.btn.btn-primary.me-2(href="/")
+          i.fas.fa-home.me-2
+          | Trang chủ 
+        button.btn.btn-outline-primary(onclick="history.back();")
+          i.fas.fa-arrow-left.me-2
+          | Quay lại
+  style.
+    .error-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }

@@ -1,0 +1,56 @@
+extends ../layouts/user
+
+block content
+  .container
+    .row
+      .col-md-3
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 Tài khoản
+          .list-group.list-group-flush
+            a.list-group-item.list-group-item-action(href="/user/profile")
+              i.fas.fa-user.me-2
+              |  Thông tin tài khoản 
+            a.list-group-item.list-group-item-action.active(href="/orders")
+              i.fas.fa-shopping-bag.me-2
+              |  Đơn hàng của tôi 
+            a.list-group-item.list-group-item-action(href="/user/change-password")
+              i.fas.fa-key.me-2
+              |  Đổi mật khẩu
+      .col-md-9
+        .card
+          .card-header.bg-primary.text-white
+            h5.mb-0 Đơn hàng của tôi
+          .card-body
+            if typeof orders !== 'undefined' && orders.length > 0
+              .table-responsive
+                table.table.table-hover
+                  thead
+                    tr
+                      th Mã đơn hàng
+                      th Ngày đặt
+                      th Tổng tiền
+                      th Trạng thái
+                      th
+                  tbody
+                    each order in orders
+                      tr
+                        td #{order.orderID}
+                        td #{new Date(order.orderDate).toLocaleDateString('vi-VN')}
+                        td #{order.totalAmount.toLocaleString('vi-VN')}₫
+                        td
+                          - let statusClass = ''
+                          - let statusText = ''
+                          - switch(order.orderStatus) { case 'pending': statusClass = 'bg-warning'; statusText = 'Chờ xử lý'; break; case 'processing': statusClass = 'bg-primary'; statusText = 'Đang xử lý'; break; case 'shipped': statusClass = 'bg-info'; statusText = 'Đang giao hàng'; break; case 'delivered': statusClass = 'bg-success'; statusText = 'Đã giao hàng'; break; case 'cancelled': statusClass = 'bg-danger'; statusText = 'Đã hủy'; break; default: statusClass = 'bg-secondary'; statusText = order.orderStatus; }
+                          |  
+                          span.badge(class=statusClass) #{statusText}
+                        td
+                          a.btn.btn-sm.btn-outline-primary(href="/orders/#{order.orderID}") Chi tiết
+            else
+              .text-center.py-5
+                i.fas.fa-box-open.fa-4x.mb-3.text-muted
+                h4 Bạn chưa có đơn hàng nào
+                p Hãy mua sắm và đặt hàng để xem lịch sử đơn hàng tại đây
+                a.btn.btn-primary.mt-3(href="/products")
+                  i.fas.fa-shopping-bag.me-2
+                  | Mua sắm ngay

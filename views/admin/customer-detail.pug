@@ -1,0 +1,276 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Chi tiết Khách hàng - Fashion Store Admin
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white.active(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/user/profile")
+                      i.fas.fa-user.me-2
+                      | Hồ sơ
+                  li
+                    hr.dropdown-divider
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          .d-flex.justify-content-between.align-items-center.mb-4
+            h1 Chi tiết Khách hàng
+            a.btn.btn-outline-primary(href="/admin/customers")
+              i.fas.fa-arrow-left.me-2
+              | Quay lại
+          .row
+            .col-md-8
+              .card.mb-4
+                .card-header.bg-primary.text-white
+                  h5.mb-0 Thông tin cá nhân
+                .card-body
+                  .row
+                    .col-md-6
+                      table.table.table-borderless
+                        tbody
+                          tr
+                            td
+                              strong Mã khách hàng:
+                            td #{customer.customerID}
+                          tr
+                            td
+                              strong Họ và tên:
+                            td #{customer.fullName}
+                          tr
+                            td
+                              strong Email:
+                            td
+                              a(href="mailto:#{customer.email}") #{customer.email}
+                          tr
+                            td
+                              strong Số điện thoại:
+                            td #{customer.phoneNumber || 'Chưa cập nhật'}
+                    .col-md-6
+                      table.table.table-borderless
+                        tbody
+                          tr
+                            td
+                              strong Giới tính:
+                            td
+                              - let genderText = ''
+                              - switch(customer.gender) { case 'male': genderText = 'Nam'; break; case 'female': genderText = 'Nữ'; break; case 'other': genderText = 'Khác'; break; default: genderText = 'Chưa cập nhật'; }
+                              |  #{genderText}
+                          tr
+                            td
+                              strong Ngày sinh:
+                            td #{customer.dateOfBirth ? new Date(customer.dateOfBirth).toLocaleDateString('vi-VN') : 'Chưa cập nhật'}
+                          tr
+                            td
+                              strong Ngày đăng ký:
+                            td #{new Date(customer.registrationDate).toLocaleDateString('vi-VN')}
+                          tr
+                            td
+                              strong Trạng thái:
+                            td
+                              if customer.status === 'active'
+                                |  
+                                span.badge.bg-success Hoạt động
+                              else
+                                |  
+                                span.badge.bg-danger Tạm khóa
+                  .row
+                    .col-12
+                      h6
+                        strong Địa chỉ:
+                      p #{customer.address || 'Chưa cập nhật địa chỉ'}
+              .card
+                .card-header.bg-info.text-white
+                  h5.mb-0 Lịch sử đơn hàng
+                .card-body
+                  .table-responsive
+                    table.table.table-striped
+                      thead
+                        tr
+                          th Mã đơn hàng
+                          th Ngày đặt
+                          th Tổng tiền
+                          th Trạng thái
+                          th Thao tác
+                      tbody
+                        if typeof orders !== 'undefined' && orders.length > 0
+                          each order in orders
+                            tr
+                              td #{order.orderID}
+                              td #{new Date(order.orderDate).toLocaleDateString('vi-VN')}
+                              td #{order.totalAmount.toLocaleString('vi-VN')}₫
+                              td
+                                - let statusClass = '', statusText = ''
+                                - switch(order.orderStatus) { case 'pending': statusClass = 'bg-warning'; statusText = 'Chờ xử lý'; break; case 'processing': statusClass = 'bg-primary'; statusText = 'Đang xử lý'; break; case 'shipped': statusClass = 'bg-info'; statusText = 'Đang giao hàng'; break; case 'delivered': statusClass = 'bg-success'; statusText = 'Đã giao hàng'; break; case 'cancelled': statusClass = 'bg-danger'; statusText = 'Đã hủy'; break; default: statusClass = 'bg-secondary'; statusText = order.orderStatus; }
+                                |  
+                                span.badge(class=statusClass) #{statusText}
+                              td
+                                a.btn.btn-sm.btn-outline-primary(href="/admin/orders/#{order.orderID}")
+                                  i.fas.fa-eye
+                                  |  Xem
+                        else
+                          tr
+                            td.text-center(colspan="5") Khách hàng chưa có đơn hàng nào
+            .col-md-4
+              .card.mb-4
+                .card-header.bg-warning.text-dark
+                  h5.mb-0 Thống kê
+                .card-body
+                  .stat-item.mb-3
+                    .d-flex.justify-content-between
+                      span Tổng đơn hàng:
+                      |  
+                      strong #{orders ? orders.length : 0}
+                  .stat-item.mb-3
+                    .d-flex.justify-content-between
+                      span Tổng chi tiêu:
+                      |  
+                      strong.text-success #{orders ? orders.reduce((total, order) => total + order.totalAmount, 0).toLocaleString('vi-VN') : 0}₫
+                  .stat-item.mb-3
+                    .d-flex.justify-content-between
+                      span Đơn hoàn thành:
+                      |  
+                      strong #{orders ? orders.filter(o => o.orderStatus === 'delivered').length : 0}
+              .card
+                .card-header.bg-dark.text-white
+                  h5.mb-0 Thao tác
+                .card-body
+                  .d-grid.gap-2
+                    button.btn.btn-primary(data-bs-toggle="modal" data-bs-target="#updateStatusModal")
+                      i.fas.fa-edit.me-2
+                      | Cập nhật trạng thái
+                    |  
+                    button.btn.btn-info(onclick="sendEmail()")
+                      i.fas.fa-envelope.me-2
+                      | Gửi email
+                    |  
+                    a.btn.btn-outline-primary(href="/admin/orders?customer=#{customer.customerID}")
+                      i.fas.fa-shopping-cart.me-2
+                      | Xem đơn hàng
+    .modal.fade#updateStatusModal(tabindex="-1")
+      .modal-dialog
+        .modal-content
+          .modal-header
+            h5.modal-title Cập nhật trạng thái khách hàng
+            button.btn-close(type="button" data-bs-dismiss="modal")
+          form(action="/admin/customers/update-status" method="POST")
+            .modal-body
+              input(type="hidden" name="customerID" value="#{customer.customerID}")
+              .mb-3
+                label.form-label Trạng thái tài khoản
+                |  
+                select.form-select(name="status" required)
+                  option(value="active" selected=customer.status === 'active') Hoạt động
+                  option(value="inactive" selected=customer.status === 'inactive') Tạm khóa
+              .mb-3
+                label.form-label Ghi chú (tùy chọn)
+                |  
+                textarea.form-control(name="note" rows="3" placeholder="Lý do thay đổi trạng thái...")
+            .modal-footer
+              button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Hủy
+              |  
+              button.btn.btn-primary(type="submit") Cập nhật
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+              });
+      
+              function sendEmail() {
+                  alert('Chức năng gửi email sẽ được triển khai');
+              }
+    style.
+      .stat-item {
+                  padding: 10px;
+                  background-color: #f8f9fa;
+                  border-radius: 5px;
+              }
+      
+              #wrapper {
+                  overflow-x: hidden;
+              }
+              
+              #sidebar-wrapper {
+                  min-height: 100vh;
+                  width: 250px;
+                  margin-left: -250px;
+                  transition: margin 0.25s ease-out;
+              }
+              
+              #sidebar-wrapper .sidebar-heading {
+                  padding: 0.875rem 1.25rem;
+                  font-size: 1.2rem;
+              }
+              
+              #wrapper.toggled #sidebar-wrapper {
+                  margin-left: 0;
+              }
+              
+              #page-content-wrapper {
+                  min-width: 100vw;
+              }
+              
+              @media (min-width: 768px) {
+                  #sidebar-wrapper {
+                      margin-left: 0;
+                  }
+                  
+                  #page-content-wrapper {
+                      min-width: 0;
+                      width: 100%;
+                  }
+                  
+                  #wrapper.toggled #sidebar-wrapper {
+                      margin-left: -250px;
+                  }
+              }

@@ -1,0 +1,131 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Lỗi - Fashion Store Admin
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/user/profile")
+                      i.fas.fa-user.me-2
+                      | Hồ sơ
+                  li
+                    hr.dropdown-divider
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          .text-center.py-5
+            .error-container
+              i.fas.fa-exclamation-triangle.fa-5x.mb-4.text-warning
+              h2.mb-3 #{typeof error !== 'undefined' ? error : 'Đã xảy ra lỗi'}
+              p.lead.mb-4 Xin lỗi vì sự bất tiện này. Vui lòng thử lại sau hoặc liên hệ với quản trị viên.
+              div
+                a.btn.btn-primary.me-2(href="/admin")
+                  i.fas.fa-home.me-2
+                  | Về Dashboard 
+                button.btn.btn-outline-primary(onclick="history.back();")
+                  i.fas.fa-arrow-left.me-2
+                  | Quay lại
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+              });
+    style.
+      .error-container {
+                  max-width: 600px;
+                  margin: 0 auto;
+                  padding: 30px;
+                  background-color: #f8f9fa;
+                  border-radius: 10px;
+                  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+              }
+      
+              #wrapper {
+                  overflow-x: hidden;
+              }
+              
+              #sidebar-wrapper {
+                  min-height: 100vh;
+                  width: 250px;
+                  margin-left: -250px;
+                  transition: margin 0.25s ease-out;
+              }
+              
+              #sidebar-wrapper .sidebar-heading {
+                  padding: 0.875rem 1.25rem;
+                  font-size: 1.2rem;
+              }
+              
+              #wrapper.toggled #sidebar-wrapper {
+                  margin-left: 0;
+              }
+              
+              #page-content-wrapper {
+                  min-width: 100vw;
+              }
+              
+              @media (min-width: 768px) {
+                  #sidebar-wrapper {
+                      margin-left: 0;
+                  }
+                  
+                  #page-content-wrapper {
+                      min-width: 0;
+                      width: 100%;
+                  }
+                  
+                  #wrapper.toggled #sidebar-wrapper {
+                      margin-left: -250px;
+                  }
+              }

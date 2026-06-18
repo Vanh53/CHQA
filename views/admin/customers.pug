@@ -1,0 +1,358 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Quản lý Khách hàng - Fashion Store
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white.active(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/user/profile")
+                      i.fas.fa-user.me-2
+                      | Hồ sơ
+                  li
+                    hr.dropdown-divider
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          .d-flex.justify-content-between.align-items-center.mb-4
+            h1 Quản lý Khách hàng
+            .d-flex.gap-2
+              button.btn.btn-success(onclick="refreshCustomers()")
+                i.fas.fa-sync-alt.me-2
+                | Làm mới
+          if typeof error !== 'undefined' && error
+            .alert.alert-danger #{error}
+          if typeof success !== 'undefined' && success
+            .alert.alert-success #{success}
+          .row.mb-4
+            .col-md-3
+              .card.text-white.bg-primary
+                .card-body
+                  .d-flex.justify-content-between
+                    div
+                      h6.card-title Tổng khách hàng
+                      h4.mb-0 #{customers ? customers.length : 0}
+                    i.fas.fa-users.fa-2x
+            .col-md-3
+              .card.text-white.bg-success
+                .card-body
+                  .d-flex.justify-content-between
+                    div
+                      h6.card-title Đang hoạt động
+                      h4.mb-0 #{customers ? customers.filter(c => c.status === 'active').length : 0}
+                    i.fas.fa-user-check.fa-2x
+          .card
+            .card-body
+              .row.mb-3
+                .col-md-3
+                  .input-group
+                    input.form-control#searchInput(type="text" placeholder="Tìm kiếm khách hàng...")
+                    |  
+                    button.btn.btn-outline-secondary(type="button")
+                      i.fas.fa-search
+                .col-md-2
+                  select.form-select#statusFilter
+                    option(value) Tất cả trạng thái
+                    option(value="active") Đang hoạt động
+                    option(value="inactive") Tạm khóa
+                .col-md-2
+                  select.form-select#genderFilter
+                    option(value) Tất cả giới tính
+                    option(value="male") Nam
+                    option(value="female") Nữ
+                    option(value="other") Khác
+                .col-md-2
+                  input.form-control#dateFrom(type="date" placeholder="Từ ngày đăng ký")
+                .col-md-2
+                  input.form-control#dateTo(type="date" placeholder="Đến ngày đăng ký")
+                .col-md-1
+                  button.btn.btn-primary.w-100(onclick="applyFilters()")
+                    i.fas.fa-filter
+              .table-responsive
+                table.table.table-striped.table-hover
+                  thead
+                    tr
+                      th
+                        input#selectAll.form-check-input(type="checkbox")
+                      th Mã KH
+                      th Họ tên
+                      th Email
+                      th Số điện thoại
+                      th Giới tính
+                      th Ngày đăng ký
+                      th Trạng thái
+                      th Thao tác
+                  tbody
+                    if typeof customers !== 'undefined' && customers.length > 0
+                      each customer in customers
+                        tr.customer-row(data-status="#{customer.status}" data-gender="#{customer.gender}")
+                          td
+                            input.form-check-input.customer-checkbox(type="checkbox" value="#{customer.customerID}")
+                          td #{customer.customerID}
+                          td
+                            .d-flex.align-items-center
+                              .avatar-placeholder.me-2
+                                i.fas.fa-user-circle.fa-2x.text-muted
+                              div
+                                .fw-bold #{customer.fullName}
+                                small.text-muted ID: #{customer.customerID}
+                          td
+                            a.text-decoration-none(href="mailto:#{customer.email}") #{customer.email}
+                          td #{customer.phoneNumber || 'Chưa cập nhật'}
+                          td
+                            - let genderText = ''
+                            - switch(customer.gender) { case 'male': genderText = 'Nam'; break; case 'female': genderText = 'Nữ'; break; case 'other': genderText = 'Khác'; break; default: genderText = 'Chưa cập nhật'; }
+                            |  #{genderText}
+                          td #{new Date(customer.registrationDate).toLocaleDateString('vi-VN')}
+                          td
+                            if customer.status === 'active'
+                              |  
+                              span.badge.bg-success Hoạt động
+                            else
+                              |  
+                              span.badge.bg-danger Tạm khóa
+                          td
+                            .btn-group
+                              button.btn.btn-sm.btn-outline-primary(type="button" onclick="viewCustomerDetail(\'#{customer.customerID}\')")
+                                i.fas.fa-eye
+                              |  
+                              button.btn.btn-sm.btn-primary(type="button" data-bs-toggle="modal" data-bs-target="#updateStatusModal#{customer.customerID}")
+                                i.fas.fa-edit
+                            .modal.fade(id="updateStatusModal#{customer.customerID}" tabindex="-1")
+                              .modal-dialog
+                                .modal-content
+                                  .modal-header
+                                    h5.modal-title Cập nhật trạng thái khách hàng
+                                    button.btn-close(type="button" data-bs-dismiss="modal")
+                                  form(action="/admin/customers/update-status" method="POST")
+                                    .modal-body
+                                      input(type="hidden" name="customerID" value="#{customer.customerID}")
+                                      .mb-3
+                                        label.form-label
+                                          | Khách hàng: 
+                                          strong #{customer.fullName}
+                                      .mb-3
+                                        label.form-label Trạng thái tài khoản
+                                        |  
+                                        select.form-select(name="status" required)
+                                          option(value="active" selected=customer.status === 'active') Hoạt động
+                                          option(value="inactive" selected=customer.status === 'inactive') Tạm khóa
+                                      .mb-3
+                                        label.form-label Ghi chú (tùy chọn)
+                                        |  
+                                        textarea.form-control(name="note" rows="3" placeholder="Lý do thay đổi trạng thái...")
+                                    .modal-footer
+                                      button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Hủy
+                                      |  
+                                      button.btn.btn-primary(type="submit") Cập nhật
+                    else
+                      tr
+                        td.text-center(colspan="10") Không có khách hàng nào
+              .d-flex.justify-content-between.align-items-center.mt-3
+                .bulk-actions(style="display: none;")
+                  select.form-select.d-inline-block.w-auto.me-2#bulkAction
+                    option(value) Chọn thao tác
+                    option(value="activate") Kích hoạt tài khoản
+                    option(value="deactivate") Tạm khóa tài khoản
+                    option(value="export") Xuất Excel
+                    option(value="send-email") Gửi email
+                  |  
+                  button.btn.btn-primary(onclick="executeBulkAction()") Thực hiện
+                nav(aria-label="Phân trang khách hàng")
+                  ul.pagination.justify-content-center.mb-0
+                    li.page-item.disabled
+                      a.page-link(href="#" tabindex="-1") Trước
+                    li.page-item.active
+                      a.page-link(href="#") 1
+                    li.page-item
+                      a.page-link(href="#") Sau
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script(src="https://code.jquery.com/jquery-3.6.0.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+                  
+                  // Select all checkbox
+                  const selectAll = document.getElementById('selectAll');
+                  const customerCheckboxes = document.querySelectorAll('.customer-checkbox');
+                  const bulkActions = document.querySelector('.bulk-actions');
+                  
+                  selectAll.addEventListener('change', function() {
+                      customerCheckboxes.forEach(checkbox => {
+                          checkbox.checked = this.checked;
+                      });
+                      toggleBulkActions();
+                  });
+                  
+                  customerCheckboxes.forEach(checkbox => {
+                      checkbox.addEventListener('change', toggleBulkActions);
+                  });
+                  
+                  function toggleBulkActions() {
+                      const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
+                      if (checkedBoxes.length > 0) {
+                          bulkActions.style.display = 'block';
+                      } else {
+                          bulkActions.style.display = 'none';
+                      }
+                  }
+                  
+                  // Filter functionality
+                  window.applyFilters = function() {
+                      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                      const statusFilter = document.getElementById('statusFilter').value;
+                      const genderFilter = document.getElementById('genderFilter').value;
+                      
+                      const customerRows = document.querySelectorAll('.customer-row');
+                      
+                      customerRows.forEach(row => {
+                          const customerName = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                          const customerEmail = row.querySelector('td:nth-child(4)').textContent.toLowerCase();
+                          const customerStatus = row.getAttribute('data-status');
+                          const customerGender = row.getAttribute('data-gender');
+                          
+                          const matchesSearch = customerName.includes(searchTerm) || customerEmail.includes(searchTerm);
+                          const matchesStatus = !statusFilter || customerStatus === statusFilter;
+                          const matchesGender = !genderFilter || customerGender === genderFilter;
+                          
+                          if (matchesSearch && matchesStatus && matchesGender) {
+                              row.style.display = '';
+                          } else {
+                              row.style.display = 'none';
+                          }
+                      });
+                  };
+                  
+                  // Utility functions
+                  window.refreshCustomers = function() {
+                      window.location.reload();
+                  };
+                  
+                  window.exportCustomers = function() {
+                      alert('Chức năng xuất Excel sẽ được triển khai');
+                  };
+                  
+                  window.viewCustomerDetail = function(customerID) {
+                      alert(`Xem chi tiết khách hàng: ${customerID}`);
+                  };
+                  
+                  window.viewCustomerOrders = function(customerID) {
+                      window.location.href = `/admin/orders?customer=${customerID}`;
+                  };
+                  
+                  window.executeBulkAction = function() {
+                      const action = document.getElementById('bulkAction').value;
+                      const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
+                      
+                      if (!action) {
+                          alert('Vui lòng chọn thao tác');
+                          return;
+                      }
+                      
+                      if (checkedBoxes.length === 0) {
+                          alert('Vui lòng chọn ít nhất một khách hàng');
+                          return;
+                      }
+                      
+                      if (confirm(`Bạn có chắc chắn muốn ${action} cho ${checkedBoxes.length} khách hàng?`)) {
+                          alert(`Thực hiện ${action} cho ${checkedBoxes.length} khách hàng`);
+                      }
+                  };
+              });
+    style.
+      #wrapper {
+                  overflow-x: hidden;
+              }
+              
+              #sidebar-wrapper {
+                  min-height: 100vh;
+                  width: 250px;
+                  margin-left: -250px;
+                  transition: margin 0.25s ease-out;
+              }
+              
+              #sidebar-wrapper .sidebar-heading {
+                  padding: 0.875rem 1.25rem;
+                  font-size: 1.2rem;
+              }
+              
+              #wrapper.toggled #sidebar-wrapper {
+                  margin-left: 0;
+              }
+              
+              #page-content-wrapper {
+                  min-width: 100vw;
+              }
+              
+              .avatar-placeholder {
+                  width: 40px;
+                  height: 40px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+              }
+              
+              @media (min-width: 768px) {
+                  #sidebar-wrapper {
+                      margin-left: 0;
+                  }
+                  
+                  #page-content-wrapper {
+                      min-width: 0;
+                      width: 100%;
+                  }
+                  
+                  #wrapper.toggled #sidebar-wrapper {
+                      margin-left: -250px;
+                  }
+              }

@@ -1,0 +1,59 @@
+extends ../layouts/user
+
+block content
+  .container
+    .row
+      .col-md-3
+        .card.mb-4
+          .card-header.bg-primary.text-white
+            h5.mb-0 Tài khoản
+          .list-group.list-group-flush
+            a.list-group-item.list-group-item-action.active(href="/user/profile")
+              i.fas.fa-user.me-2
+              |  Thông tin tài khoản 
+            a.list-group-item.list-group-item-action(href="/orders")
+              i.fas.fa-shopping-bag.me-2
+              |  Đơn hàng của tôi 
+            a.list-group-item.list-group-item-action(href="/user/change-password")
+              i.fas.fa-key.me-2
+              |  Đổi mật khẩu
+      .col-md-9
+        .card
+          .card-header.bg-primary.text-white
+            h5.mb-0 Thông tin tài khoản
+          .card-body
+            form(action="/user/profile" method="POST")
+              .row
+                .col-md-6.mb-3
+                  label.form-label(for="fullName") Họ và tên
+                  |  
+                  input.form-control#fullName(type="text" name="fullName" value="#{customer.fullName}" required)
+                .col-md-6.mb-3
+                  label.form-label(for="email") Email
+                  |  
+                  input.form-control#email(type="email" name="email" value="#{customer.email}" required)
+              .row
+                .col-md-6.mb-3
+                  label.form-label(for="phoneNumber") Số điện thoại
+                  |  
+                  input.form-control#phoneNumber(type="tel" name="phoneNumber" value="#{customer.phoneNumber || ''}")
+                .col-md-6.mb-3
+                  label.form-label(for="gender") Giới tính
+                  |  
+                  select.form-select#gender(name="gender")
+                    option(value) Chọn giới tính
+                    option(value="male" selected=customer.gender === 'male') Nam
+                    option(value="female" selected=customer.gender === 'female') Nữ
+                    option(value="other" selected=customer.gender === 'other') Khác
+              .mb-3
+                label.form-label(for="dateOfBirth") Ngày sinh
+                |  
+                input.form-control#dateOfBirth(type="date" name="dateOfBirth" value="#{customer.dateOfBirth ? customer.dateOfBirth.toISOString().split('T')[0] : ''}")
+              .mb-3
+                label.form-label(for="address") Địa chỉ
+                |  
+                textarea.form-control#address(name="address" rows="2") #{customer.address || ''}
+              .d-grid.gap-2.d-md-flex.justify-content-md-end
+                button.btn.btn-primary(type="submit")
+                  i.fas.fa-save.me-2
+                  | Lưu thay đổi

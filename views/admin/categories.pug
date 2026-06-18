@@ -1,0 +1,201 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Quản lý Danh mục - Fashion Store
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white.active(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/user/profile")
+                      i.fas.fa-user.me-2
+                      | Hồ sơ
+                  li
+                    hr.dropdown-divider
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          .d-flex.justify-content-between.align-items-center.mb-4
+            h1 Quản lý Danh mục
+            a.btn.btn-primary(href="/admin/categories/add")
+              i.fas.fa-plus.me-2
+              | Thêm danh mục mới
+          if typeof error !== 'undefined' && error
+            .alert.alert-danger #{error}
+          if typeof success !== 'undefined' && success
+            .alert.alert-success #{success}
+          .card
+            .card-body
+              .row.mb-3
+                .col-md-6
+                  .input-group
+                    input.form-control#searchInput(type="text" placeholder="Tìm kiếm danh mục...")
+                    |  
+                    button.btn.btn-outline-secondary(type="button")
+                      i.fas.fa-search
+              .table-responsive
+                table.table.table-striped.table-hover
+                  thead
+                    tr
+                      th Mã danh mục
+                      th Tên danh mục
+                      th Mô tả
+                      th Thao tác
+                  tbody
+                    if typeof categories !== 'undefined' && categories.length > 0
+                      each category in categories
+                        tr.category-row
+                          td #{category.categoryID}
+                          td #{category.categoryName}
+                          td #{category.description || 'Không có mô tả'}
+                          td
+                            .btn-group
+                              a.btn.btn-sm.btn-primary(href="/admin/categories/edit/#{category.categoryID}")
+                                i.fas.fa-edit
+                                |  
+                              button.btn.btn-sm.btn-danger(type="button" data-bs-toggle="modal" data-bs-target="#deleteModal#{category.categoryID}")
+                                i.fas.fa-trash
+                            .modal.fade(id="deleteModal#{category.categoryID}" tabindex="-1" aria-labelledby="deleteModalLabel#{category.categoryID}" aria-hidden="true")
+                              .modal-dialog
+                                .modal-content
+                                  .modal-header
+                                    h5.modal-title(id="deleteModalLabel#{category.categoryID}") Xác nhận xóa
+                                    button.btn-close(type="button" data-bs-dismiss="modal" aria-label="Close")
+                                  .modal-body
+                                    | Bạn có chắc chắn muốn xóa danh mục "#{category.categoryName}" không?
+                                    br
+                                    small.text-muted Lưu ý: Việc xóa danh mục có thể ảnh hưởng đến các sản phẩm liên quan.
+                                  .modal-footer
+                                    button.btn.btn-secondary(type="button" data-bs-dismiss="modal") Hủy
+                                    form(action="/admin/categories/delete/#{category.categoryID}" method="POST" style="display: inline;")
+                                      button.btn.btn-danger(type="submit") Xóa
+                    else
+                      tr
+                        td.text-center(colspan="5") Không có danh mục nào
+              if typeof totalCategories !== 'undefined'
+                - const totalPages = Math.ceil(totalCategories / 10)
+                if totalPages >= 1
+                  nav(aria-label="Phân trang danh mục")
+                    ul.pagination.justify-content-center
+                      li.page-item(class=(currentPage === 1) ? 'disabled' : '')
+                        a.page-link(href="#{(() => { const params = new URLSearchParams(query || {}); params.set('page', currentPage - 1); return '/admin/categories?' + params.toString(); })()}" tabindex="-1" aria-disabled="#{(currentPage === 1) ? 'true' : 'false'}") Trước
+                      - for (let i = 1; i <= totalPages; i++)
+                        li.page-item(class=(currentPage === i) ? 'active' : '')
+                          a.page-link(href="#{(() => { const params = new URLSearchParams(query || {}); params.set('page', i); return '/admin/categories?' + params.toString(); })()}") #{i}
+                      li.page-item(class=(currentPage === totalPages) ? 'disabled' : '')
+                        a.page-link(href="#{(() => { const params = new URLSearchParams(query || {}); params.set('page', currentPage + 1); return '/admin/categories?' + params.toString(); })()}" aria-disabled="#{(currentPage === totalPages) ? 'true' : 'false'}") Sau
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script(src="https://code.jquery.com/jquery-3.6.0.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+                  
+                  // Search functionality
+                  const searchInput = document.getElementById('searchInput');
+                  const categoryRows = document.querySelectorAll('.category-row');
+                  
+                  if (searchInput) {
+                      searchInput.addEventListener('input', function() {
+                          const searchTerm = this.value.toLowerCase();
+                          
+                          categoryRows.forEach(row => {
+                              const categoryName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                              const categoryDescription = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                              
+                              if (categoryName.includes(searchTerm) || categoryDescription.includes(searchTerm)) {
+                                  row.style.display = '';
+                              } else {
+                                  row.style.display = 'none';
+                              }
+                          });
+                      });
+                  }
+              });
+    style.
+      #wrapper {
+                  overflow-x: hidden;
+              }
+              
+              #sidebar-wrapper {
+                  min-height: 100vh;
+                  width: 250px;
+                  margin-left: -250px;
+                  transition: margin 0.25s ease-out;
+              }
+              
+              #sidebar-wrapper .sidebar-heading {
+                  padding: 0.875rem 1.25rem;
+                  font-size: 1.2rem;
+              }
+              
+              #wrapper.toggled #sidebar-wrapper {
+                  margin-left: 0;
+              }
+              
+              #page-content-wrapper {
+                  min-width: 100vw;
+              }
+              
+              @media (min-width: 768px) {
+                  #sidebar-wrapper {
+                      margin-left: 0;
+                  }
+                  
+                  #page-content-wrapper {
+                      min-width: 0;
+                      width: 100%;
+                  }
+                  
+                  #wrapper.toggled #sidebar-wrapper {
+                      margin-left: -250px;
+                  }
+              }

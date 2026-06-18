@@ -1,0 +1,32 @@
+extends ../layouts/user
+
+block content
+  .container.text-center.py-5
+    .success-container
+      i.fas.fa-check-circle.fa-5x.mb-4.text-success
+      h2.mb-3 Đặt hàng thành công!
+      p.lead.mb-4 Cảm ơn bạn đã đặt hàng. Đơn hàng của bạn đang được xử lý.
+      .order-info.mb-4
+        .card.mx-auto(style="max-width: 500px;")
+          .card-body
+            h5.card-title Thông tin đơn hàng
+            p.card-text
+              strong Mã đơn hàng:
+              |  #{order.orderID}
+              br
+              strong Ngày đặt:
+              |  #{new Date(order.orderDate).toLocaleDateString('vi-VN')}
+              br
+              strong Tổng tiền:
+              |  #{order.totalAmount.toLocaleString('vi-VN')}₫
+              br
+              strong Trạng thái:
+              |  
+              span.badge.bg-warning Chờ xử lý
+      div
+        a.btn.btn-primary.me-2(href="/orders")
+          i.fas.fa-list.me-2
+          | Xem đơn hàng của tôi 
+        a.btn.btn-outline-primary(href="/products")
+          i.fas.fa-shopping-bag.me-2
+          | Tiếp tục mua sắm

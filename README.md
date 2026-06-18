@@ -1,6 +1,6 @@
 # Fashion Store - Trang Web Bán Quần Áo Online
 
-Dự án trang web bán quần áo online được xây dựng bằng Node.js, Express, MongoDB và EJS.
+Dự án trang web bán quần áo online được xây dựng bằng Node.js, Express, MongoDB và Pug.
 
 ## Tính năng chính
 

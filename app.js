@@ -53,7 +53,7 @@ app.use(session({
 }));
 
 // Set up view engine
-app.set('view engine', 'ejs');
+app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
 
 // Initialize cart middleware

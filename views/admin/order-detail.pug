@@ -1,0 +1,345 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width,initial-scale=1")
+    title Chi tiết Đơn hàng - Fashion Store Admin
+    link(rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    link(rel="stylesheet" href="/css/admin.css")
+  body
+    .d-flex#wrapper
+      .bg-dark.text-white#sidebar-wrapper
+        .sidebar-heading.p-3.border-bottom
+          a.text-decoration-none.text-white(href="/admin")
+            i.fas.fa-tshirt.me-2
+            | Fashion Store
+        .list-group.list-group-flush
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin")
+            i.fas.fa-tachometer-alt.me-2
+            | Dashboard 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/products")
+            i.fas.fa-box.me-2
+            | Sản phẩm 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/categories")
+            i.fas.fa-tags.me-2
+            | Danh mục 
+          a.list-group-item.list-group-item-action.bg-dark.text-white.active(href="/admin/orders")
+            i.fas.fa-shopping-cart.me-2
+            | Đơn hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/admin/customers")
+            i.fas.fa-users.me-2
+            | Khách hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/")
+            i.fas.fa-home.me-2
+            | Xem cửa hàng 
+          a.list-group-item.list-group-item-action.bg-dark.text-white(href="/logout")
+            i.fas.fa-sign-out-alt.me-2
+            | Đăng xuất
+      #page-content-wrapper
+        nav.navbar.navbar-expand-lg.navbar-light.bg-light.border-bottom
+          .container-fluid
+            button.btn.btn-dark#sidebarToggle
+              i.fas.fa-bars
+            .ms-auto
+              .dropdown
+                button.btn.btn-outline-dark.dropdown-toggle#userDropdown(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                  i.fas.fa-user-circle.me-2
+                  | #{user ? user.username : 'Admin'}
+                ul.dropdown-menu.dropdown-menu-end(aria-labelledby="userDropdown")
+                  li
+                    a.dropdown-item(href="/user/profile")
+                      i.fas.fa-user.me-2
+                      | Hồ sơ
+                  li
+                    hr.dropdown-divider
+                  li
+                    a.dropdown-item(href="/logout")
+                      i.fas.fa-sign-out-alt.me-2
+                      | Đăng xuất
+        .container-fluid.p-4
+          .d-flex.justify-content-between.align-items-center.mb-4
+            h1 Chi tiết Đơn hàng ##{order.orderID}
+            .d-flex.gap-2
+              a.btn.btn-outline-primary(href="/admin/orders")
+                i.fas.fa-arrow-left.me-2
+                | Quay lại 
+              button.btn.btn-info(onclick="printOrder()")
+                i.fas.fa-print.me-2
+                | In đơn hàng
+          .row
+            .col-md-8
+              .card.mb-4
+                .card-header.bg-primary.text-white
+                  h5.mb-0 Thông tin đơn hàng
+                .card-body
+                  .row
+                    .col-md-6
+                      table.table.table-borderless
+                        tbody
+                          tr
+                            td
+                              strong Mã đơn hàng:
+                            td #{order.orderID}
+                          tr
+                            td
+                              strong Ngày đặt:
+                            td #{new Date(order.orderDate).toLocaleString('vi-VN')}
+                          tr
+                            td
+                              strong Khách hàng:
+                            td #{order.customerName || 'Không xác định'}
+                          tr
+                            td
+                              strong Địa chỉ giao hàng:
+                            td #{order.shippingAddress}
+                    .col-md-6
+                      table.table.table-borderless
+                        tbody
+                          tr
+                            td
+                              strong Phương thức thanh toán:
+                            td
+                              - let paymentText = ''
+                              - switch(order.paymentMethod) { case 'COD': paymentText = 'Thanh toán khi nhận hàng'; break; case 'BankTransfer': paymentText = 'Chuyển khoản ngân hàng'; break; case 'Momo': paymentText = 'Ví điện tử Momo'; break; default: paymentText = order.paymentMethod || 'Chưa xác định'; }
+                              |  #{paymentText}
+                          tr
+                            td
+                              strong Tổng tiền:
+                            td.text-danger.fw-bold.fs-5 #{order.totalAmount.toLocaleString('vi-VN')}₫
+                          tr
+                            td
+                              strong Ngày thanh toán:
+                            td #{order.paymentDate ? new Date(order.paymentDate).toLocaleString('vi-VN') : 'Chưa thanh toán'}
+                          tr
+                            td
+                              strong Ngày giao dự kiến:
+                            td #{order.estimatedDeliveryDate ? new Date(order.estimatedDeliveryDate).toLocaleDateString('vi-VN') : 'Chưa xác định'}
+              .card
+                .card-header.bg-primary.text-white
+                  h5.mb-0 Sản phẩm đã đặt
+                .card-body
+                  .table-responsive
+                    table.table
+                      thead
+                        tr
+                          th Sản phẩm
+                          th Giá
+                          th Số lượng
+                          th Thành tiền
+                      tbody
+                        - let subtotal = 0
+                        if typeof orderItems !== 'undefined' && orderItems.length > 0
+                          each item in orderItems
+                            - const itemTotal = item.priceAtPurchase * item.quantity
+                            - subtotal += itemTotal
+                            tr
+                              td
+                                .d-flex.align-items-center
+                                  if item.product && item.product.imageURL
+                                    |  
+                                    img.order-item-img.me-3(src="#{item.product.imageURL}" alt="#{item.product.productName}")
+                                  div
+                                    h6 #{item.product ? item.product.productName : 'Sản phẩm đã bị xóa'}
+                                    if item.product
+                                      |  
+                                      small Size: #{item.product.size}
+                              td #{item.priceAtPurchase.toLocaleString('vi-VN')}₫
+                              td #{item.quantity}
+                              td #{itemTotal.toLocaleString('vi-VN')}₫
+                      tfoot
+                        tr
+                          td.text-end.fw-bold(colspan="3") Tạm tính:
+                          td.fw-bold #{subtotal.toLocaleString('vi-VN')}₫
+                        tr
+                          td.text-end(colspan="3") Phí vận chuyển:
+                          td #{(order.shippingFee || 0).toLocaleString('vi-VN')}₫
+                        if order.discount > 0
+                          tr
+                            td.text-end(colspan="3") Giảm giá:
+                            td -#{order.discount.toLocaleString('vi-VN')}₫
+                        tr.table-primary
+                          td.text-end.fw-bold.fs-5(colspan="3") Tổng cộng:
+                          td.fw-bold.fs-5.text-danger #{order.totalAmount.toLocaleString('vi-VN')}₫
+            .col-md-4
+              .card.mb-4
+                .card-header.bg-warning.text-dark
+                  h5.mb-0 Trạng thái đơn hàng
+                .card-body
+                  form(action="/admin/orders/update-status" method="POST")
+                    input(type="hidden" name="orderID" value="#{order.orderID}")
+                    .mb-3
+                      label.form-label Trạng thái đơn hàng
+                      |  
+                      select.form-select(name="orderStatus" required)
+                        option(value="pending" selected=order.orderStatus === 'pending') Chờ xử lý
+                        option(value="processing" selected=order.orderStatus === 'processing') Đang xử lý
+                        option(value="shipped" selected=order.orderStatus === 'shipped') Đang giao hàng
+                        option(value="delivered" selected=order.orderStatus === 'delivered') Đã giao hàng
+                        option(value="cancelled" selected=order.orderStatus === 'cancelled') Đã hủy
+                    .mb-3
+                      label.form-label Trạng thái thanh toán
+                      |  
+                      select.form-select(name="paymentStatus" required)
+                        option(value="pending" selected=order.paymentStatus === 'pending') Chờ thanh toán
+                        option(value="completed" selected=order.paymentStatus === 'completed') Đã thanh toán
+                        option(value="failed" selected=order.paymentStatus === 'failed') Thanh toán thất bại
+                        option(value="refunded" selected=order.paymentStatus === 'refunded') Đã hoàn tiền
+                    .mb-3
+                      label.form-label Ngày giao hàng dự kiến
+                      |  
+                      input.form-control(type="date" name="estimatedDeliveryDate" value="#{order.estimatedDeliveryDate ? order.estimatedDeliveryDate.toISOString().split('T')[0] : ''}")
+                    .d-grid
+                      button.btn.btn-primary(type="submit")
+                        i.fas.fa-save.me-2
+                        | Cập nhật trạng thái
+              .card
+                .card-header.bg-info.text-white
+                  h5.mb-0 Lịch sử đơn hàng
+                .card-body
+                  .timeline
+                    .timeline-item(class=order.orderStatus === 'pending' || order.orderStatus === 'processing' || order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '')
+                      .timeline-badge.bg-success
+                        i.fas.fa-check
+                      .timeline-content
+                        h6 Đặt hàng thành công
+                        p #{new Date(order.orderDate).toLocaleString('vi-VN')}
+                    .timeline-item(class=order.orderStatus === 'processing' || order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '')
+                      .timeline-badge.bg-primary
+                        i.fas.fa-cogs
+                      .timeline-content
+                        h6 Xác nhận & xử lý
+                        p Đơn hàng đang được chuẩn bị
+                    .timeline-item(class=order.orderStatus === 'shipped' || order.orderStatus === 'delivered' ? 'completed' : '')
+                      .timeline-badge.bg-info
+                        i.fas.fa-truck
+                      .timeline-content
+                        h6 Đang giao hàng
+                        p Đơn hàng đang được vận chuyển
+                    .timeline-item(class=order.orderStatus === 'delivered' ? 'completed' : '')
+                      .timeline-badge.bg-success
+                        i.fas.fa-home
+                      .timeline-content
+                        h6 Giao hàng thành công
+                        p #{order.orderStatus === 'delivered' ? 'Đã giao hàng' : 'Chưa giao hàng'}
+    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
+    script.
+      document.addEventListener('DOMContentLoaded', function() {
+                  // Toggle sidebar
+                  const sidebarToggle = document.getElementById('sidebarToggle');
+                  if (sidebarToggle) {
+                      sidebarToggle.addEventListener('click', function() {
+                          document.getElementById('wrapper').classList.toggle('toggled');
+                      });
+                  }
+              });
+      
+              function printOrder() {
+                  window.print();
+              }
+    style.
+      .order-item-img {
+                  width: 60px;
+                  height: 60px;
+                  object-fit: cover;
+                  border-radius: 4px;
+              }
+      
+              .timeline {
+                  position: relative;
+                  padding-left: 30px;
+              }
+              
+              .timeline-item {
+                  position: relative;
+                  margin-bottom: 25px;
+                  opacity: 0.5;
+              }
+              
+              .timeline-item.completed {
+                  opacity: 1;
+              }
+              
+              .timeline-badge {
+                  position: absolute;
+                  left: -30px;
+                  width: 30px;
+                  height: 30px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  color: white;
+              }
+              
+              .timeline-content h6 {
+                  margin-bottom: 5px;
+              }
+              
+              .timeline-content p {
+                  margin-bottom: 0;
+                  font-size: 14px;
+                  color: #6c757d;
+              }
+              
+              .timeline-item:not(:last-child):before {
+                  content: '';
+                  position: absolute;
+                  left: -16px;
+                  top: 30px;
+                  height: calc(100% - 5px);
+                  width: 2px;
+                  background-color: #eee;
+              }
+              
+              .timeline-item.completed:not(:last-child):before {
+                  background-color: #28a745;
+              }
+      
+              #wrapper {
+                  overflow-x: hidden;
+              }
+              
+              #sidebar-wrapper {
+                  min-height: 100vh;
+                  width: 250px;
+                  margin-left: -250px;
+                  transition: margin 0.25s ease-out;
+              }
+              
+              #sidebar-wrapper .sidebar-heading {
+                  padding: 0.875rem 1.25rem;
+                  font-size: 1.2rem;
+              }
+              
+              #wrapper.toggled #sidebar-wrapper {
+                  margin-left: 0;
+              }
+              
+              #page-content-wrapper {
+                  min-width: 100vw;
+              }
+              
+              @media (min-width: 768px) {
+                  #sidebar-wrapper {
+                      margin-left: 0;
+                  }
+                  
+                  #page-content-wrapper {
+                      min-width: 0;
+                      width: 100%;
+                  }
+                  
+                  #wrapper.toggled #sidebar-wrapper {
+                      margin-left: -250px;
+                  }
+              }
+      
+              @media print {
+                  .navbar, .btn, #sidebar-wrapper {
+                      display: none !important;
+                  }
+                  #page-content-wrapper {
+                      margin-left: 0 !important;
+                  }
+              }
